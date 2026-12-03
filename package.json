@@ -38,6 +38,7 @@
     "vite": "^8.0.0-beta.13"
   },
   "overrides": {
-    "vite": "^8.0.0-beta.13"
+    "vite": "^8.0.0-beta.13",
+    "cross-spawn": "7.1.2"
   }
 }
