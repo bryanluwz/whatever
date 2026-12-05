@@ -1,7 +1,7 @@
 // Gamxia ChatGPT
 import { CellState } from '../typings/pages/TicTacNoePage';
 
-const SIZE = 5;
+const BOARD_SIZE = 5;
 
 const DIRECTIONS = [
   [0, 1], // Horizontal
@@ -10,36 +10,46 @@ const DIRECTIONS = [
   [1, -1], // Diagonal down-left
 ];
 
-const winningLines: number[][] = [];
-
-for (let row = 0; row < SIZE; row++) {
-  for (let col = 0; col < SIZE; col++) {
-    for (const [dr, dc] of DIRECTIONS) {
-      const endRow = row + dr * 2;
-      const endCol = col + dc * 2;
-
-      if (endRow >= 0 && endRow < SIZE && endCol >= 0 && endCol < SIZE) {
-        winningLines.push([row * SIZE + col, (row + dr) * SIZE + col + dc, endRow * SIZE + endCol]);
-      }
-    }
-  }
-}
-
-const randomChoice = (cells: number[]) => cells[Math.floor(Math.random() * cells.length)];
-
-const LEGAL_CELLS = [6, 7, 8, 11, 12, 13, 16, 17, 18];
+export const LEGAL_CELLS = [6, 7, 8, 11, 12, 13, 16, 17, 18];
 
 const ALL_CELLS = Array.from({ length: 25 }, (_, i) => i);
 
-function findWinningMove(
+const generateWinningLines = (): number[][] => {
+  const lines: number[][] = [];
+
+  for (let row = 0; row < BOARD_SIZE; row++) {
+    for (let col = 0; col < BOARD_SIZE; col++) {
+      for (const [dr, dc] of DIRECTIONS) {
+        const endRow = row + dr * 2;
+        const endCol = col + dc * 2;
+
+        if (endRow < 0 || endRow >= BOARD_SIZE || endCol < 0 || endCol >= BOARD_SIZE) continue;
+
+        lines.push([
+          row * BOARD_SIZE + col,
+          (row + dr) * BOARD_SIZE + col + dc,
+          endRow * BOARD_SIZE + endCol,
+        ]);
+      }
+    }
+  }
+
+  return lines;
+};
+
+export const WINNING_LINES: number[][] = generateWinningLines();
+
+const randomChoice = (cells: number[]) => cells[Math.floor(Math.random() * cells.length)];
+
+const findWinningMove = (
   board: CellState[],
   player: CellState,
   candidates: number[]
-): number | null {
+): number | null => {
   for (const index of candidates) {
     if (board[index] !== CellState.EMPTY) continue;
 
-    const winningLine = winningLines.some(
+    const winningLine = WINNING_LINES.some(
       (line) =>
         line.includes(index) && line.every((cell) => cell === index || board[cell] === player)
     );
@@ -48,11 +58,11 @@ function findWinningMove(
   }
 
   return null;
-}
+};
 
 // Find a legal empty cell closest to an existing bot mark.
 // Diagonal neighbours count as adjacent.
-function findAdjacentMove(board: CellState[]): number | null {
+const findAdjacentMove = (board: CellState[]): number | null => {
   const botCells = board
     .map((state, index) => (state === CellState.COMP ? index : -1))
     .filter((index) => index !== -1);
@@ -88,9 +98,9 @@ function findAdjacentMove(board: CellState[]): number | null {
   return randomChoice(
     distances.filter((item) => item.distance === nearestDistance).map((item) => item.index)
   );
-}
+};
 
-function findUserAdjacentMove(board: CellState[]): number | null {
+const findUserAdjacentMove = (board: CellState[]): number | null => {
   const userCells = board
     .map((state, index) => (state === CellState.USER ? index : -1))
     .filter((index) => index !== -1);
@@ -110,10 +120,10 @@ function findUserAdjacentMove(board: CellState[]): number | null {
   });
 
   return candidates.length > 0 ? randomChoice(candidates) : null;
-}
+};
 
 // Main bot decision function.
-export function getBotMove(grid: CellState[]): number | null {
+export const getBotMove = (grid: CellState[]): number | null => {
   const emptyLegal = LEGAL_CELLS.filter((index) => grid[index] === CellState.EMPTY);
 
   const emptyIllegal = ALL_CELLS.filter(
@@ -151,4 +161,25 @@ export function getBotMove(grid: CellState[]): number | null {
 
   // No legal moves remaining.
   return null;
-}
+};
+
+export const hasWon = (grid: CellState[], player: CellState): [number[]] | [] => {
+  const winningLine = WINNING_LINES.filter((line) => line.every((index) => grid[index] === player));
+  if (winningLine.length === 1) return winningLine as [number[]];
+  else return [];
+};
+
+export const getWinningLineCoordinates = (line: number[]) => {
+  const first = line[0];
+  const last = line[line.length - 1];
+
+  const getCentre = (index: number) => ({
+    x: (((index % BOARD_SIZE) + 0.5) / BOARD_SIZE) * 100,
+    y: ((Math.floor(index / BOARD_SIZE) + 0.5) / BOARD_SIZE) * 100,
+  });
+
+  return {
+    start: getCentre(first),
+    end: getCentre(last),
+  };
+};
