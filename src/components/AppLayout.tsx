@@ -15,7 +15,7 @@ export const AppLayout = () => {
   ];
 
   return (
-    <div className='flex h-screen bg-background font-klee text-ink text-base shadow-soft'>
+    <div className='flex min-h-dvh w-full bg-background font-klee text-ink text-base shadow-soft'>
       {isSidebarOpen && (
         <div
           className='fixed inset-0 z-40 bg-black/40 md:hidden transition-all'
@@ -61,7 +61,7 @@ export const AppLayout = () => {
         </nav>
       </aside>
       <main className='flex-1 overflow-auto'>
-        <div className='p-8 h-dvh'>
+        <div className='p-8 h-full'>
           <Outlet />
         </div>
       </main>

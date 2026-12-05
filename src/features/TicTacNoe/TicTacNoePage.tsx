@@ -80,7 +80,6 @@ export const TicTacNoePage = () => {
     if (!winningLine) return;
     const { start, end } = getWinningLineCoordinates(winningLine);
 
-    // const gradient = (end.y - start.y) / (end.x - start.x);
     const deg = Math.atan2(end.y - start.y, end.x - start.x);
     const extension = 8;
 
@@ -94,7 +93,6 @@ export const TicTacNoePage = () => {
       y: end.y + extension * Math.sin(deg),
     };
 
-    console.log(start, end, extendedStart, extendedEnd);
     return (
       <svg
         className='pointer-events-none absolute inset-0 h-full w-full'
