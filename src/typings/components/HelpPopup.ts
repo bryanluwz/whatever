@@ -6,5 +6,6 @@ export interface HelpPopupProps {
 
 export interface SimpleHelpPopupProps {
   title: string;
+  subtitle?: string;
   steps: string[];
 }

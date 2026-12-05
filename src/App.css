@@ -17,3 +17,24 @@
 #root {
   width: 100vw;
 }
+
+body::before,
+body::after {
+  content: '';
+  position: fixed;
+  left: 0;
+  right: 0;
+  background: #f3e6e2;
+  z-index: 9999;
+  pointer-events: none;
+}
+
+body::before {
+  top: 0;
+  height: env(safe-area-inset-top);
+}
+
+body::after {
+  bottom: 0;
+  height: env(safe-area-inset-bottom);
+}
